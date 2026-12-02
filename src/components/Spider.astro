@@ -1,0 +1,197 @@
+---
+// Decorative spider that drops from the theme toggle in dark mode.
+// It falls down the screen when the pointer crosses its thread, or when light mode is turned on.
+---
+
+<div class="spider" aria-hidden="true">
+  <div class="spider-swing">
+    <div class="spider-thread"></div>
+    <div class="spider-body">
+      <svg viewBox="0 0 32 32" width="32" height="32">
+        <g class="spider-legs" fill="none" stroke-width="1.6" stroke-linecap="round">
+          <path d="M10 15 Q4 10 3 6" />
+          <path d="M9 18 Q3 16 1 13" />
+          <path d="M9 21 Q3 22 2 26" />
+          <path d="M10 24 Q5 27 5 31" />
+          <path d="M22 15 Q28 10 29 6" />
+          <path d="M23 18 Q29 16 31 13" />
+          <path d="M23 21 Q29 22 30 26" />
+          <path d="M22 24 Q27 27 27 31" />
+        </g>
+        <ellipse class="spider-fill" cx="16" cy="19" rx="7.5" ry="8.5" />
+        <circle cx="13" cy="17" r="2.6" fill="white" />
+        <circle cx="19" cy="17" r="2.6" fill="white" />
+        <circle class="spider-pupil" cx="13.4" cy="17.6" r="1.2" />
+        <circle class="spider-pupil" cx="19.4" cy="17.6" r="1.2" />
+      </svg>
+    </div>
+  </div>
+</div>
+<script is:inline>
+  // Start the sway (3s each way, 6s per cycle) where the clock says it should be, so it carries on smoothly across page loads.
+  document.currentScript.previousElementSibling.querySelector(".spider-swing").style.animationDelay = `-${Date.now() % 6000}ms`;
+</script>
+
+<style>
+  .spider {
+    --drop: 56px;
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: 32px;
+    margin-left: -16px;
+    pointer-events: none;
+  }
+
+  .spider-swing {
+    position: relative;
+    transform-origin: top center;
+    animation: spider-sway 3s ease-in-out infinite alternate;
+  }
+
+  .spider-thread {
+    position: absolute;
+    top: 0;
+    left: 15.25px;
+    width: 1.5px;
+    height: var(--drop);
+    background: rgb(255 255 255 / 0.8);
+    transform-origin: top;
+    transform: scaleY(0);
+    transition: transform 450ms ease-in;
+  }
+  /* Wider invisible hit area, so the pointer can actually cross a 1.5px thread. */
+  .spider-thread::before {
+    content: "";
+    position: absolute;
+    inset: 0 -8px;
+  }
+
+  .spider-body {
+    position: absolute;
+    /* Line the top of the spider's body up with the end of the thread. */
+    top: -10px;
+    left: 0;
+    opacity: 0;
+    transform: translateY(0) scale(0.4);
+    transition:
+      transform 450ms ease-in,
+      opacity 200ms linear 250ms;
+  }
+  .spider-legs {
+    stroke: var(--color-lilac);
+  }
+  .spider-fill {
+    fill: var(--color-lilac);
+  }
+  .spider-pupil {
+    fill: var(--color-paper);
+  }
+
+  /* Dark mode: drop down with a springy overshoot, landing just after the theme cross-fade. */
+  :global([data-theme="dark"]) .spider-thread {
+    transform: scaleY(1);
+    pointer-events: auto;
+    transition: transform 700ms cubic-bezier(0.34, 1.56, 0.64, 1) 150ms;
+  }
+  :global([data-theme="dark"]) .spider-body {
+    opacity: 1;
+    transform: translateY(var(--drop)) scale(1);
+    transition:
+      transform 700ms cubic-bezier(0.34, 1.56, 0.64, 1) 150ms,
+      opacity 150ms linear 150ms;
+  }
+
+  /* Falling: the thread snaps back up and the spider tumbles down off the screen. */
+  .spider.is-falling .spider-thread {
+    pointer-events: none;
+    animation: spider-snap 200ms ease-out forwards;
+  }
+  .spider.is-falling .spider-body {
+    animation: spider-fall 900ms cubic-bezier(0.55, 0, 1, 0.45) forwards;
+  }
+
+  /* Fallen (remembered across pages): hidden back under the button with no transition, ready to drop again. */
+  :global([data-spider="fallen"]) .spider-thread,
+  :global([data-spider="fallen"]) .spider-body {
+    opacity: 0;
+    pointer-events: none;
+    transition: none;
+  }
+  :global([data-spider="fallen"]) .spider-thread {
+    transform: scaleY(0);
+  }
+  :global([data-spider="fallen"]) .spider-body {
+    transform: translateY(0) scale(0.4);
+  }
+
+  @keyframes spider-sway {
+    from { transform: rotate(-4deg); }
+    to { transform: rotate(4deg); }
+  }
+  @keyframes spider-snap {
+    from { transform: scaleY(1); }
+    to { transform: scaleY(0); }
+  }
+  @keyframes spider-fall {
+    from { transform: translateY(var(--drop)) rotate(0deg); opacity: 1; }
+    to { transform: translateY(100vh) rotate(160deg); opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spider-swing,
+    .spider-thread,
+    .spider-body,
+    :global([data-theme="dark"]) .spider-thread,
+    :global([data-theme="dark"]) .spider-body {
+      animation: none;
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const spider = document.querySelector<HTMLElement>(".spider")!;
+  const isDown = () => spider.classList.contains("is-falling") || root.dataset.spider === "fallen";
+
+  // Remembered in localStorage so the spider stays gone on other pages until dark mode is turned on again.
+  const remember = (fallen: boolean) => {
+    try {
+      if (fallen) localStorage.setItem("spider", "fallen");
+      else localStorage.removeItem("spider");
+    } catch {}
+  };
+
+  const fall = () => {
+    if (isDown()) return;
+    remember(true); // saved straight away, so a reload mid-fall doesn't bring the spider back
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) root.dataset.spider = "fallen";
+    else spider.classList.add("is-falling");
+  };
+
+  spider.querySelector(".spider-thread")!.addEventListener("pointerenter", fall);
+
+  spider.addEventListener("animationend", (e) => {
+    if (e.animationName !== "spider-fall") return;
+    spider.classList.remove("is-falling");
+    root.dataset.spider = "fallen";
+  });
+
+  // Back/forward can restore a cached copy of the page from before the spider fell elsewhere.
+  addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    let fallen = false;
+    try { fallen = localStorage.getItem("spider") === "fallen"; } catch {}
+    if (fallen) root.dataset.spider = "fallen";
+  });
+
+  // Fall when light mode is turned on; drop a fresh spider when dark mode comes back.
+  new MutationObserver(() => {
+    if (root.dataset.theme === "dark") {
+      spider.classList.remove("is-falling");
+      delete root.dataset.spider;
+      remember(false);
+    } else fall();
+  }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+</script>

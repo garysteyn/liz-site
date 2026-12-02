@@ -25,9 +25,15 @@ const fullTitle = title ? `${title} — ${site.name}` : `${site.name} · ${site.
       // Set the theme before first paint (saved choice, else the system preference) to avoid a flash.
       (function () {
         let saved = null;
-        try { saved = localStorage.getItem("theme"); } catch {}
+        let spider = null;
+        try {
+          saved = localStorage.getItem("theme");
+          spider = localStorage.getItem("spider");
+        } catch {}
         const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
         document.documentElement.dataset.theme = dark ? "dark" : "light";
+        // Keep the dark-mode spider gone across pages once it has fallen (see Spider.astro).
+        if (spider === "fallen") document.documentElement.dataset.spider = "fallen";
       })();
     </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
