@@ -85,7 +85,8 @@
     fill: var(--color-lilac);
   }
   .spider-pupil {
-    fill: var(--color-paper);
+    /* Fixed dark colour: the spider is also seen while falling in light mode, where paper is near-white. */
+    fill: #1f1b2e;
   }
 
   /* Dark mode: drop down with a springy overshoot, landing just after the theme cross-fade. */
@@ -102,7 +103,7 @@
       opacity 150ms linear 150ms;
   }
 
-  /* Falling: the thread snaps back up and the spider tumbles down off the screen. */
+  /* Falling (on a copy, see the script): the thread snaps back up and the spider tumbles down off the screen. */
   .spider.is-falling .spider-thread {
     pointer-events: none;
     animation: spider-snap 200ms ease-out forwards;
@@ -130,8 +131,8 @@
     to { transform: rotate(4deg); }
   }
   @keyframes spider-snap {
-    from { transform: scaleY(1); }
-    to { transform: scaleY(0); }
+    from { transform: scaleY(1); opacity: 1; }
+    to { transform: scaleY(0); opacity: 1; }
   }
   @keyframes spider-fall {
     from { transform: translateY(var(--drop)) rotate(0deg); opacity: 1; }
@@ -153,7 +154,6 @@
 <script>
   const root = document.documentElement;
   const spider = document.querySelector<HTMLElement>(".spider")!;
-  const isDown = () => spider.classList.contains("is-falling") || root.dataset.spider === "fallen";
 
   // Remembered in localStorage so the spider stays gone on other pages until dark mode is turned on again.
   const remember = (fallen: boolean) => {
@@ -164,19 +164,22 @@
   };
 
   const fall = () => {
-    if (isDown()) return;
-    remember(true); // saved straight away, so a reload mid-fall doesn't bring the spider back
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) root.dataset.spider = "fallen";
-    else spider.classList.add("is-falling");
+    if (root.dataset.spider === "fallen") return;
+    remember(true);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // A copy does the falling, so the real spider resets at once and can drop again if dark mode comes back mid-fall.
+      const faller = spider.cloneNode(true) as HTMLElement;
+      faller.classList.add("is-falling");
+      faller.querySelector<HTMLElement>(".spider-swing")!.style.animationDelay = `-${Date.now() % 6000}ms`;
+      faller.addEventListener("animationend", (e) => {
+        if (e.animationName === "spider-fall") faller.remove();
+      });
+      spider.after(faller);
+    }
+    root.dataset.spider = "fallen";
   };
 
   spider.querySelector(".spider-thread")!.addEventListener("pointerenter", fall);
-
-  spider.addEventListener("animationend", (e) => {
-    if (e.animationName !== "spider-fall") return;
-    spider.classList.remove("is-falling");
-    root.dataset.spider = "fallen";
-  });
 
   // Back/forward can restore a cached copy of the page from before the spider fell elsewhere.
   addEventListener("pageshow", (e) => {
@@ -189,7 +192,6 @@
   // Fall when light mode is turned on; drop a fresh spider when dark mode comes back.
   new MutationObserver(() => {
     if (root.dataset.theme === "dark") {
-      spider.classList.remove("is-falling");
       delete root.dataset.spider;
       remember(false);
     } else fall();
