@@ -32,7 +32,7 @@ const stacked = d.size !== "standard";
       )
     }
     <div class:list={[!stacked && "lg:sticky lg:top-24 lg:self-start"]}>
-      <a href="/portfolio" class="text-sm text-muted hover:text-ink">← Back to portfolio</a>
+      <a href="/portfolio" data-smooth-nav class="text-sm text-muted hover:text-ink">← Back to portfolio</a>
       <h1 class="mt-4 text-4xl">{d.title}</h1>
       <p class="mt-2 text-muted">{[d.category, d.medium, d.year].filter(Boolean).join(" · ")}</p>
       <div class="prose mt-6 leading-relaxed"><Content /></div>
