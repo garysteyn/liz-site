@@ -1,6 +1,6 @@
 // One place to edit everything personal about the site.
 export const site = {
-  name: "Your Name",
+  name: "Elizabeth van Schalkwyk",
   tagline: "Illustrator & digital art teacher",
   intro:
     "I make bright, character-driven illustration and animation — and I teach kids how to make their own.",
