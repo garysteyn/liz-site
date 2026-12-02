@@ -20,6 +20,13 @@
 :root {
   color-scheme: light;
 }
+/* Theme toggle cross-fade (see Header.astro). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 300ms;
+  animation-timing-function: ease-in-out;
+}
+
 :root[data-theme="dark"] {
   color-scheme: dark;
   --color-paper: #1a1726;

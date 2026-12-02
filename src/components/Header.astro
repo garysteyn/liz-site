@@ -63,9 +63,17 @@ const path = Astro.url.pathname;
   const toggle = document.getElementById("theme-toggle")!;
   const sync = () => toggle.setAttribute("aria-pressed", String(root.dataset.theme === "dark"));
   sync();
-  toggle.addEventListener("click", () => {
+  const switchTheme = () => {
     root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
     try { localStorage.setItem("theme", root.dataset.theme); } catch {}
     sync();
+  };
+  toggle.addEventListener("click", () => {
+    // Cross-fade between themes where supported; otherwise switch instantly.
+    if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.startViewTransition(switchTheme);
+    } else {
+      switchTheme();
+    }
   });
 </script>
