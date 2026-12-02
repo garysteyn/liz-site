@@ -11,6 +11,7 @@ const { size, fit, image } = art.data;
 
 <a
   href={`/portfolio/${art.id}`}
+  data-smooth-nav
   class:list={["group block", size === "wide" && "sm:col-span-2", size === "full" && "sm:col-span-full"]}
   data-category={art.data.category}
 >
