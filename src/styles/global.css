@@ -30,6 +30,12 @@ html.theme-fading *:not(.spider, .spider *)::after {
   transition-timing-function: ease-in-out;
 }
 
+/* Portfolio filter: cards slide to their new places (see portfolio/index.astro). */
+::view-transition-group(.art-card) {
+  animation-duration: 400ms;
+  animation-timing-function: ease-in-out;
+}
+
 :root[data-theme="dark"] {
   color-scheme: dark;
   --color-paper: #1a1726;

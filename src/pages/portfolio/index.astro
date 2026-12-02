@@ -33,17 +33,30 @@ const categories = [...new Set(artworks.map((a) => a.data.category))];
 <script>
   const buttons = document.querySelectorAll<HTMLButtonElement>(".filter-btn");
   const cards = document.querySelectorAll<HTMLElement>("#grid [data-category]");
+  // Each card gets its own transition name so a filter change slides cards to their new places.
+  cards.forEach((c, i) => {
+    c.style.viewTransitionName = `art-${i}`;
+    c.style.setProperty("view-transition-class", "art-card");
+  });
+  const applyFilter = (btn: HTMLButtonElement) => {
+    const f = btn.dataset.filter;
+    buttons.forEach((b) => {
+      const active = b === btn;
+      b.classList.toggle("bg-ink", active);
+      b.classList.toggle("text-paper", active);
+      b.classList.toggle("border-ink", active);
+      b.classList.toggle("border-ink/20", !active);
+    });
+    cards.forEach((c) => (c.hidden = f !== "all" && c.dataset.category !== f));
+  };
   buttons.forEach((btn) =>
     btn.addEventListener("click", () => {
-      const f = btn.dataset.filter;
-      buttons.forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle("bg-ink", active);
-        b.classList.toggle("text-paper", active);
-        b.classList.toggle("border-ink", active);
-        b.classList.toggle("border-ink/20", !active);
-      });
-      cards.forEach((c) => (c.hidden = f !== "all" && c.dataset.category !== f));
+      // Animate where supported; otherwise switch instantly.
+      if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.startViewTransition(() => applyFilter(btn));
+      } else {
+        applyFilter(btn);
+      }
     }),
   );
 </script>
