@@ -9,7 +9,7 @@ const { art } = Astro.props;
 ---
 
 <a href={`/portfolio/${art.id}`} class="group block" data-category={art.data.category}>
-  <div class="overflow-hidden rounded-2xl bg-white">
+  <div class="overflow-hidden rounded-2xl bg-surface">
     <Image
       src={art.data.image}
       alt={art.data.alt}

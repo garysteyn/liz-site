@@ -21,6 +21,15 @@ const fullTitle = title ? `${title} — ${site.name}` : `${site.name} · ${site.
     <meta name="description" content={description} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
+    <script is:inline>
+      // Set the theme before first paint (saved choice, else the system preference) to avoid a flash.
+      (function () {
+        let saved = null;
+        try { saved = localStorage.getItem("theme"); } catch {}
+        const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      })();
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
