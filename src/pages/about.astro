@@ -1,12 +1,18 @@
 ---
 import Base from "../layouts/Base.astro";
 import { site } from "../site.config";
+import { Image } from "astro:assets";
 ---
 
 <Base title="About">
   <section class="container-page grid gap-12 py-14 md:grid-cols-[2fr_3fr]">
-    <!-- Replace with a real portrait: put a photo in src/assets and use <Image> -->
-    <div class="aspect-[4/5] rounded-3xl bg-gradient-to-br from-sun via-coral to-lilac"></div>
+    <Image
+      src={site.headshot}
+      alt={`Portrait of ${site.name} in her art classroom`}
+      width={800}
+      loading="eager"
+      class="aspect-[4/5] w-full rounded-3xl object-cover"
+    />
     <div>
       <h1 class="text-5xl">Hi, I'm {site.name.split(" ")[0]}.</h1>
       <div class="mt-6 space-y-4 text-lg leading-relaxed text-muted">

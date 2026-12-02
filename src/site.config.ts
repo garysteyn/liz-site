@@ -1,10 +1,13 @@
 // One place to edit everything personal about the site.
+import headshot from "./assets/headshot.jpg";
+
 export const site = {
   name: "Elizabeth van Schalkwyk",
   tagline: "Illustrator & digital art teacher",
   intro:
     "I make bright, character-driven illustration and animation — and I teach kids how to make their own.",
   location: "Somerset West · Online",
+  headshot, // shown on the home and About pages
   email: "hello@example.com",
 
   // Booking: create a free Cal.com account, make an event type (e.g. "Trial lesson"),
