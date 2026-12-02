@@ -28,8 +28,18 @@
   </div>
 </div>
 <script is:inline>
-  // Start the sway (3s each way, 6s per cycle) where the clock says it should be, so it carries on smoothly across page loads.
-  document.currentScript.previousElementSibling.querySelector(".spider-swing").style.animationDelay = `-${Date.now() % 6000}ms`;
+  (function () {
+    const spider = document.currentScript.previousElementSibling;
+    // Start the sway (3s each way, 6s per cycle) where the clock says it should be, so it carries on smoothly across page loads.
+    spider.querySelector(".spider-swing").style.animationDelay = `-${Date.now() % 6000}ms`;
+    // Keep looking where the eyes last looked on the previous page (saved on pagehide in the script below).
+    try {
+      const gaze = JSON.parse(sessionStorage.getItem("spider-gaze") || "[]");
+      spider.querySelectorAll(".spider-pupil").forEach((pupil, i) => {
+        if (gaze[i]) pupil.setAttribute("transform", gaze[i]);
+      });
+    } catch {}
+  })();
 </script>
 
 <style>
@@ -180,6 +190,43 @@
   };
 
   spider.querySelector(".spider-thread")!.addEventListener("pointerenter", fall);
+
+  // Pupils follow a mouse cursor while the spider hangs; touch and reduced motion leave them still.
+  const svg = spider.querySelector("svg")!;
+  const pupils = [...spider.querySelectorAll<SVGCircleElement>(".spider-pupil")];
+  const eyeCentres = [[13, 17], [19, 17]]; // matches the white eye circles in the SVG
+  let cursor = { x: 0, y: 0 };
+  let frame = 0;
+  const look = () => {
+    frame = 0;
+    const box = svg.getBoundingClientRect();
+    const scale = box.width / 32; // SVG units to screen pixels
+    pupils.forEach((pupil, i) => {
+      const [ex, ey] = eyeCentres[i];
+      const dx = cursor.x - (box.left + ex * scale);
+      const dy = cursor.y - (box.top + ey * scale);
+      const dist = Math.hypot(dx, dy) || 1;
+      const reach = 1.2 * Math.min(1, dist / 40); // ease off when the cursor is right on the eye
+      const x = ex + (dx / dist) * reach - pupil.cx.baseVal.value;
+      const y = ey + (dy / dist) * reach - pupil.cy.baseVal.value;
+      pupil.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+    });
+  };
+  addEventListener(
+    "pointermove",
+    (e) => {
+      if (e.pointerType !== "mouse" || root.dataset.theme !== "dark" || root.dataset.spider === "fallen") return;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      cursor = { x: e.clientX, y: e.clientY };
+      if (!frame) frame = requestAnimationFrame(look);
+    },
+    { passive: true },
+  );
+  addEventListener("pagehide", () => {
+    try {
+      sessionStorage.setItem("spider-gaze", JSON.stringify(pupils.map((pupil) => pupil.getAttribute("transform"))));
+    } catch {}
+  });
 
   // Back/forward can restore a cached copy of the page from before the spider fell elsewhere.
   addEventListener("pageshow", (e) => {
