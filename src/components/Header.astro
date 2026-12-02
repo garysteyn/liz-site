@@ -72,12 +72,14 @@ const path = Astro.url.pathname;
     try { localStorage.setItem("theme", root.dataset.theme); } catch {}
     sync();
   };
+  let fadeTimer: number | undefined;
   toggle.addEventListener("click", () => {
-    // Cross-fade between themes where supported; otherwise switch instantly.
-    if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      document.startViewTransition(switchTheme);
-    } else {
-      switchTheme();
+    // Fade colours between themes (see .theme-fading in global.css); switch instantly with reduced motion.
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      root.classList.add("theme-fading");
+      clearTimeout(fadeTimer);
+      fadeTimer = setTimeout(() => root.classList.remove("theme-fading"), 300);
     }
+    switchTheme();
   });
 </script>

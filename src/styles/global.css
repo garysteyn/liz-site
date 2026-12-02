@@ -20,11 +20,14 @@
 :root {
   color-scheme: light;
 }
-/* Theme toggle cross-fade (see Header.astro). */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 300ms;
-  animation-timing-function: ease-in-out;
+/* Theme toggle fade (see Header.astro). The spider runs its own animations, so it's left out. */
+html.theme-fading,
+html.theme-fading *:not(.spider, .spider *),
+html.theme-fading *:not(.spider, .spider *)::before,
+html.theme-fading *:not(.spider, .spider *)::after {
+  transition-property: color, background-color, border-color, outline-color, fill, stroke;
+  transition-duration: 300ms;
+  transition-timing-function: ease-in-out;
 }
 
 :root[data-theme="dark"] {
