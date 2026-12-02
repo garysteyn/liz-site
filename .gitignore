@@ -1,0 +1,14 @@
+node_modules
+dist
+.astro
+.DS_Store
+
+# environment / secrets
+.env
+.env.*
+!.env.example
+
+# logs & editor clutter
+npm-debug.log*
+.vscode/
+.idea/

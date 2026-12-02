@@ -1,0 +1,60 @@
+---
+import Base from "../layouts/Base.astro";
+import ClassCard from "../components/ClassCard.astro";
+import { getCollection } from "astro:content";
+
+const classes = (await getCollection("classes")).sort((a, b) => a.data.order - b.data.order);
+
+const faqs = [
+  ["What does my child need?", "A computer or tablet. A drawing tablet or stylus helps but isn't required for the trial lesson. I'll recommend free software (like Krita) so you don't have to buy anything up front."],
+  ["How do online lessons work?", "We meet on a video call and your child shares their screen while drawing, so I can guide them step by step."],
+  ["Can I reschedule?", "Yes. Use the link in your booking confirmation email to reschedule or cancel up to 24 hours before."],
+  ["Do you offer in-person classes?", "Small groups in person are possible in some areas. Get in touch and we can work it out."],
+];
+---
+
+<Base title="Classes" description="Digital art and animation classes for kids aged 6–14.">
+  <section class="container-page py-14">
+    <h1 class="text-5xl">Classes for kids</h1>
+    <p class="mt-3 max-w-2xl text-lg text-muted">
+      Project-based digital art lessons that build real skills: drawing, colour, character design and animation.
+      Start with a free trial and we'll find the right fit.
+    </p>
+
+    <div class="mt-12 grid gap-6 md:grid-cols-3">
+      {classes.map((item) => <ClassCard item={item} />)}
+    </div>
+
+    <h2 class="mt-20 text-3xl">How it works</h2>
+    <ol class="mt-8 grid gap-6 md:grid-cols-3">
+      {
+        [
+          ["Book a free trial", "Pick a time that suits you on the booking page."],
+          ["Meet & draw", "Your child tries a fun mini-project with me while I get to know their level."],
+          ["Choose a plan", "We agree on a class and a regular weekly slot."],
+        ].map(([t, d], i) => (
+          <li class="rounded-3xl bg-white p-6">
+            <span class="font-display text-4xl text-coral">{i + 1}</span>
+            <h3 class="mt-2 text-xl">{t}</h3>
+            <p class="mt-2 text-muted">{d}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <h2 class="mt-20 text-3xl">Questions parents ask</h2>
+    <div class="mt-6 divide-y divide-ink/10 border-y border-ink/10">
+      {
+        faqs.map(([q, a]) => (
+          <details class="group py-4">
+            <summary class="flex cursor-pointer list-none justify-between font-medium">
+              {q}
+              <span class="transition group-open:rotate-45">+</span>
+            </summary>
+            <p class="mt-3 text-muted">{a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </section>
+</Base>

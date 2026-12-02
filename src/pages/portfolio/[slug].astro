@@ -1,0 +1,27 @@
+---
+import Base from "../../layouts/Base.astro";
+import { Image } from "astro:assets";
+import { getCollection, render } from "astro:content";
+
+export async function getStaticPaths() {
+  const artworks = await getCollection("artworks");
+  return artworks.map((art) => ({ params: { slug: art.id }, props: { art } }));
+}
+
+const { art } = Astro.props;
+const { Content } = await render(art);
+const d = art.data;
+---
+
+<Base title={d.title}>
+  <article class="container-page grid gap-10 py-14 lg:grid-cols-[3fr_2fr]">
+    <Image src={d.image} alt={d.alt} width={1400} class="w-full rounded-3xl" />
+    <div class="lg:sticky lg:top-24 lg:self-start">
+      <a href="/portfolio" class="text-sm text-muted hover:text-ink">← Back to portfolio</a>
+      <h1 class="mt-4 text-4xl">{d.title}</h1>
+      <p class="mt-2 text-muted">{d.category} · {d.medium} · {d.year}</p>
+      <div class="prose mt-6 leading-relaxed"><Content /></div>
+      <a href="/contact" class="btn-ghost mt-8">Enquire about a commission</a>
+    </div>
+  </article>
+</Base>

@@ -1,0 +1,29 @@
+// One place to edit everything personal about the site.
+export const site = {
+  name: "Your Name",
+  tagline: "Illustrator & digital art teacher",
+  intro:
+    "I make bright, character-driven illustration and animation — and I teach kids how to make their own.",
+  location: "Somerset West · Online",
+  email: "hello@example.com",
+
+  // Booking: create a free Cal.com account, make an event type (e.g. "Trial lesson"),
+  // then paste "username/event-slug" here. Leave empty to show a placeholder.
+  calLink: "",
+
+  // Contact form: get a free access key at web3forms.com (it emails submissions to you).
+  // Leave empty and the form falls back to opening the visitor's email app.
+  web3formsKey: "",
+
+  socials: [
+    { label: "Instagram", href: "https://instagram.com/" },
+    { label: "ArtStation", href: "https://artstation.com/" },
+  ],
+};
+
+export const nav = [
+  { label: "Portfolio", href: "/portfolio" },
+  { label: "Classes", href: "/classes" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
+];

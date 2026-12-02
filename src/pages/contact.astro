@@ -1,0 +1,89 @@
+---
+import Base from "../layouts/Base.astro";
+import { site } from "../site.config";
+const key = site.web3formsKey;
+---
+
+<Base title="Contact">
+  <section class="container-page grid gap-12 py-14 md:grid-cols-2">
+    <div>
+      <h1 class="text-5xl">Let's talk</h1>
+      <p class="mt-4 text-lg text-muted">
+        Commissions, collaborations, school workshops or questions about classes. I usually reply within two working days.
+      </p>
+      <p class="mt-8">
+        <span class="text-sm text-muted">Email</span><br />
+        <a href={`mailto:${site.email}`} class="font-display text-2xl hover:text-coral">{site.email}</a>
+      </p>
+      <p class="mt-6 text-sm text-muted">
+        Looking to book a lesson? <a href="/book" class="underline hover:text-coral">Pick a time here</a>.
+      </p>
+    </div>
+
+    <form
+      id="contact-form"
+      class="space-y-4 rounded-3xl bg-white p-6 sm:p-8"
+      method="POST"
+      action={key ? "https://api.web3forms.com/submit" : undefined}
+      data-email={site.email}
+      data-has-key={key ? "true" : "false"}
+    >
+      {key && <input type="hidden" name="access_key" value={key} />}
+      <input type="hidden" name="subject" value={`New message from ${site.name}'s website`} />
+      <!-- Honeypot field for spam bots -->
+      <input type="checkbox" name="botcheck" class="hidden" style="display:none" tabindex="-1" autocomplete="off" />
+
+      <label class="block">
+        <span class="text-sm font-medium">Name</span>
+        <input name="name" required class="field mt-1" autocomplete="name" />
+      </label>
+      <label class="block">
+        <span class="text-sm font-medium">Email</span>
+        <input name="email" type="email" required class="field mt-1" autocomplete="email" />
+      </label>
+      <label class="block">
+        <span class="text-sm font-medium">I'm getting in touch about</span>
+        <select name="topic" class="field mt-1">
+          <option>Classes for my child</option>
+          <option>A commission</option>
+          <option>A collaboration or job</option>
+          <option>Something else</option>
+        </select>
+      </label>
+      <label class="block">
+        <span class="text-sm font-medium">Message</span>
+        <textarea name="message" rows="5" required class="field mt-1"></textarea>
+      </label>
+      <button type="submit" class="btn-primary w-full justify-center">Send message</button>
+      <p id="form-status" class="text-center text-sm" role="status"></p>
+    </form>
+  </section>
+</Base>
+
+<script>
+  const form = document.getElementById("contact-form") as HTMLFormElement;
+  const status = document.getElementById("form-status")!;
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+
+    // No Web3Forms key yet: open the visitor's email app with the message pre-filled.
+    if (form.dataset.hasKey !== "true") {
+      const body = `${data.get("message")}\n\n— ${data.get("name")} (${data.get("email")})`;
+      window.location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(String(data.get("topic")))}&body=${encodeURIComponent(body)}`;
+      return;
+    }
+
+    status.textContent = "Sending…";
+    try {
+      const res = await fetch(form.action, { method: "POST", body: data, headers: { Accept: "application/json" } });
+      const json = await res.json();
+      if (!json.success) throw new Error(json.message);
+      form.reset();
+      status.textContent = "Thanks! Your message is on its way.";
+    } catch {
+      status.textContent = "Something went wrong. Please email me directly instead.";
+    }
+  });
+</script>

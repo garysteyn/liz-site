@@ -1,0 +1,24 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  art: CollectionEntry<"artworks">;
+}
+const { art } = Astro.props;
+---
+
+<a href={`/portfolio/${art.id}`} class="group block" data-category={art.data.category}>
+  <div class="overflow-hidden rounded-2xl bg-white">
+    <Image
+      src={art.data.image}
+      alt={art.data.alt}
+      width={800}
+      class="aspect-[4/5] w-full object-cover transition duration-500 group-hover:scale-105"
+    />
+  </div>
+  <div class="mt-3 flex items-baseline justify-between gap-3">
+    <h3 class="font-display text-lg">{art.data.title}</h3>
+    <span class="shrink-0 text-xs text-muted">{art.data.category}</span>
+  </div>
+</a>

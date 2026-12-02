@@ -1,0 +1,29 @@
+---
+import Base from "../layouts/Base.astro";
+import { site } from "../site.config";
+---
+
+<Base title="About">
+  <section class="container-page grid gap-12 py-14 md:grid-cols-[2fr_3fr]">
+    <!-- Replace with a real portrait: put a photo in src/assets and use <Image> -->
+    <div class="aspect-[4/5] rounded-3xl bg-gradient-to-br from-sun via-coral to-lilac"></div>
+    <div>
+      <h1 class="text-5xl">Hi, I'm {site.name.split(" ")[0]}.</h1>
+      <div class="mt-6 space-y-4 text-lg leading-relaxed text-muted">
+        <p>
+          I'm an illustrator and animator with a degree in animation. I love characters with personality, bold colour,
+          and stories that make people smile.
+        </p>
+        <p>
+          I also teach digital art to children, online and in person. Watching a nervous beginner turn into a kid who
+          can't stop drawing is the best part of my week.
+        </p>
+        <p>Based in {site.location}. Available for commissions, collaborations and classes.</p>
+      </div>
+      <div class="mt-8 flex gap-3">
+        <a href="/contact" class="btn-primary">Work with me</a>
+        <a href="/classes" class="btn-ghost">See classes</a>
+      </div>
+    </div>
+  </section>
+</Base>
