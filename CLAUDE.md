@@ -13,7 +13,8 @@ Audience is mostly parents on phones, so mobile-first, fast, and clear calls to 
 - **Tailwind CSS 4** via `@tailwindcss/vite`. No `tailwind.config.js`; theme lives in CSS.
 - **Astro content collections** for artworks and classes (Markdown + Zod schemas).
 - **Cal.com** inline embed for booking (`/book`).
-- **Web3Forms** for the contact form (static, no backend). Falls back to `mailto:` when no key is set.
+- **Web3Forms** for the contact form (static, no backend). Key comes from the `PUBLIC_WEB3FORMS_KEY` env var
+  (`.env` locally, host env vars in production; see `.env.example`). Falls back to `mailto:` when unset.
 - Fonts: Fraunces (display) + DM Sans (body) from Google Fonts.
 
 ## Commands

@@ -11,9 +11,10 @@ export const site = {
   // then paste "username/event-slug" here. Leave empty to show a placeholder.
   calLink: "",
 
-  // Contact form: get a free access key at web3forms.com (it emails submissions to you).
-  // Leave empty and the form falls back to opening the visitor's email app.
-  web3formsKey: "",
+  // Contact form: get a free access key at web3forms.com (it emails submissions to you)
+  // and set it as PUBLIC_WEB3FORMS_KEY in .env (locally) or the host's environment variables.
+  // Leave it unset and the form falls back to opening the visitor's email app.
+  web3formsKey: import.meta.env.PUBLIC_WEB3FORMS_KEY ?? "",
 
   socials: [
     { label: "Instagram", href: "https://instagram.com/" },
