@@ -22,8 +22,8 @@ const classes = (await getCollection("classes")).sort((a, b) => a.data.order - b
       </h1>
       <p class="mt-6 max-w-md text-lg text-muted">{site.intro}</p>
       <div class="mt-8 flex flex-wrap gap-3">
-        <a href="/portfolio" class="btn-primary">See my work</a>
-        <a href="/classes" class="btn-ghost">Classes for kids</a>
+        <a href="/portfolio" class="btn-primary" data-smooth-nav>See my work</a>
+        <a href="/classes" class="btn-ghost" data-smooth-nav>Classes for kids</a>
       </div>
     </div>
     <div class="relative">

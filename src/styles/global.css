@@ -30,6 +30,20 @@ html.theme-fading *:not(.spider, .spider *)::after {
   transition-timing-function: ease-in-out;
 }
 
+/* Smooth page change for links marked data-smooth-nav (see Base.astro): the content fades out, the next page's
+   content fades in, and the header stays put. Done by hand because Firefox lacks cross-page view transitions. */
+main,
+footer {
+  transition: opacity 300ms ease-out;
+}
+html.page-entering :is(main, footer) {
+  opacity: 0;
+}
+html.page-leaving :is(main, footer) {
+  opacity: 0;
+  transition: opacity 200ms ease-in;
+}
+
 /* Portfolio filter: cards slide to their new places (see portfolio/index.astro). */
 ::view-transition-group(.art-card) {
   animation-duration: 400ms;

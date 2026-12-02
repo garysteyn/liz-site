@@ -6,7 +6,7 @@ const path = Astro.url.pathname;
 
 <header class="sticky top-0 z-20 border-b border-ink/10 bg-paper/90 backdrop-blur">
   <div class="container-page flex h-16 items-center justify-between">
-    <a href="/" class="font-display text-xl font-bold">
+    <a href="/" data-smooth-nav class="font-display text-xl font-bold">
       {site.name}<span class="text-coral">.</span>
     </a>
 
@@ -16,6 +16,7 @@ const path = Astro.url.pathname;
         nav.map((item) => (
           <a
             href={item.href}
+            data-smooth-nav
             class:list={[
               "text-sm font-medium hover:text-coral",
               path.startsWith(item.href) && "text-coral",
@@ -54,7 +55,7 @@ const path = Astro.url.pathname;
         Menu
       </summary>
       <div class="absolute right-0 mt-2 flex w-48 flex-col gap-1 rounded-2xl border border-ink/10 bg-surface p-3 shadow-lg">
-        {nav.map((item) => <a href={item.href} class="rounded-lg px-3 py-2 hover:bg-paper">{item.label}</a>)}
+        {nav.map((item) => <a href={item.href} data-smooth-nav class="rounded-lg px-3 py-2 hover:bg-paper">{item.label}</a>)}
         <a href="/book" class="btn-primary mt-1 justify-center text-sm">Book a class</a>
       </div>
     </details>

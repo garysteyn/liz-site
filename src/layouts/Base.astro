@@ -34,6 +34,13 @@ const fullTitle = title ? `${title} — ${site.name}` : `${site.name} · ${site.
         document.documentElement.dataset.theme = dark ? "dark" : "light";
         // Keep the dark-mode spider gone across pages once it has fallen (see Spider.astro).
         if (spider === "fallen") document.documentElement.dataset.spider = "fallen";
+        // Arriving from a data-smooth-nav link: start the content hidden so it can fade in (script at the end of body).
+        try {
+          if (sessionStorage.getItem("smooth-nav")) {
+            sessionStorage.removeItem("smooth-nav");
+            document.documentElement.classList.add("page-entering");
+          }
+        } catch {}
       })();
     </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -50,5 +57,26 @@ const fullTitle = title ? `${title} — ${site.name}` : `${site.name} · ${site.
       <slot />
     </main>
     <Footer />
+    <script>
+      // Links marked data-smooth-nav fade the content out before leaving; the next page fades it back in.
+      const root = document.documentElement;
+      // Two frames, so the hidden starting state is painted before the fade-in begins.
+      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("page-entering")));
+
+      document.addEventListener("click", (e) => {
+        const link = (e.target as Element).closest?.<HTMLAnchorElement>("a[data-smooth-nav]");
+        if (!link || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        e.preventDefault();
+        try { sessionStorage.setItem("smooth-nav", "1"); } catch {}
+        root.classList.add("page-leaving");
+        setTimeout(() => (location.href = link.href), 200);
+      });
+
+      // Back/forward can restore this page from cache mid-fade; show it again.
+      addEventListener("pageshow", (e) => {
+        if (e.persisted) root.classList.remove("page-leaving", "page-entering");
+      });
+    </script>
   </body>
 </html>
