@@ -26,8 +26,8 @@ export const site = {
 };
 
 export const nav = [
-  { label: "Portfolio", href: "/portfolio" },
   { label: "Classes", href: "/classes" },
+  { label: "Portfolio", href: "/portfolio" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
