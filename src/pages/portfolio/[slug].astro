@@ -11,12 +11,27 @@ export async function getStaticPaths() {
 const { art } = Astro.props;
 const { Content } = await render(art);
 const d = art.data;
+// Wide and full-row pieces get the image full-width above the text instead of beside it.
+const stacked = d.size !== "standard";
 ---
 
 <Base title={d.title}>
-  <article class="container-page grid gap-10 py-14 lg:grid-cols-[3fr_2fr]">
-    <Image src={d.image} alt={d.alt} width={1400} class="w-full rounded-3xl" />
-    <div class="lg:sticky lg:top-24 lg:self-start">
+  <article class:list={["container-page grid gap-10 py-14", !stacked && "lg:grid-cols-[3fr_2fr]"]}>
+    {
+      d.size === "full" ? (
+        <div
+          class="overflow-x-auto rounded-3xl"
+          tabindex="0"
+          role="region"
+          aria-label={`${d.title}: scroll sideways to see the whole piece`}
+        >
+          <Image src={d.image} alt={d.alt} width={d.image.width} class="h-56 w-auto max-w-none sm:h-72" />
+        </div>
+      ) : (
+        <Image src={d.image} alt={d.alt} width={Math.min(d.image.width, 1400)} class="w-full rounded-3xl" />
+      )
+    }
+    <div class:list={[!stacked && "lg:sticky lg:top-24 lg:self-start"]}>
       <a href="/portfolio" class="text-sm text-muted hover:text-ink">← Back to portfolio</a>
       <h1 class="mt-4 text-4xl">{d.title}</h1>
       <p class="mt-2 text-muted">{[d.category, d.medium, d.year].filter(Boolean).join(" · ")}</p>

@@ -6,17 +6,24 @@ interface Props {
   art: CollectionEntry<"artworks">;
 }
 const { art } = Astro.props;
+const { size, fit, image } = art.data;
 ---
 
-<a href={`/portfolio/${art.id}`} class="group block" data-category={art.data.category}>
+<a
+  href={`/portfolio/${art.id}`}
+  class:list={["group block", size === "wide" && "sm:col-span-2", size === "full" && "sm:col-span-full"]}
+  data-category={art.data.category}
+>
   <div class="overflow-hidden rounded-2xl bg-surface">
     <Image
-      src={art.data.image}
+      src={image}
       alt={art.data.alt}
-      width={800}
+      width={Math.min(image.width, size === "standard" ? 800 : 1600)}
       class:list={[
-        "aspect-[4/5] w-full transition duration-500 group-hover:scale-105",
-        art.data.fit === "contain" ? "object-contain p-4" : "object-cover",
+        "w-full transition duration-500 group-hover:scale-105",
+        size === "standard" && "aspect-[4/5]",
+        size === "full" && "h-40 sm:h-56",
+        size === "standard" && fit === "contain" ? "object-contain p-4" : "object-cover",
       ]}
     />
   </div>

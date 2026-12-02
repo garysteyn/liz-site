@@ -12,7 +12,10 @@ const artworks = defineCollection({
       medium: z.string().optional(),
       image: image(),
       alt: z.string(),
-      // "contain" shows the whole piece in the 4:5 grid card instead of cropping it (wide or oddly shaped work).
+      // Grid card size: "standard" is a 4:5 card; "wide" spans two columns at the piece's own shape;
+      // "full" spans the whole row as a cropped strip, and its page shows the piece scrolling sideways (banners).
+      size: z.enum(["standard", "wide", "full"]).default("standard"),
+      // Standard cards only: "contain" shows the whole piece instead of cropping it to 4:5.
       fit: z.enum(["cover", "contain"]).default("cover"),
       featured: z.boolean().default(false),
       order: z.number().default(0),

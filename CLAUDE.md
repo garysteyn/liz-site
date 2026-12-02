@@ -42,9 +42,11 @@ public/                 # favicon and static files served as-is
 ## Conventions
 - **Personal details go in `src/site.config.ts`.** Don't hardcode name/email/links in pages.
 - **Content is data.** New artworks/classes are new `.md` files, not page edits. File name = URL slug.
-  - Artwork fields: `title, year?, category, medium?, image, alt, fit?, featured, order`.
+  - Artwork fields: `title, year?, category, medium?, image, alt, size?, fit?, featured, order`.
     `category` is an enum. Update the schema when adding a category.
-    `fit: contain` shows the whole piece in the 4:5 grid card (for wide or oddly shaped work); the default `cover` crops it.
+    `size`: `standard` (4:5 card, default), `wide` (two columns, natural shape, image above text on its page),
+    `full` (whole row as a cropped strip; its page scrolls the piece sideways, for banners).
+    `fit: contain` (standard cards only) shows the whole piece instead of cropping it to 4:5.
   - Class fields: `title, ages, format, duration, price, summary, color (coral|sun|teal|lilac), order`.
 - **Images** go through `astro:assets` `<Image>` (auto-optimised). Always provide meaningful `alt` text.
 - **Design tokens:** `paper, ink, muted, coral, sun, teal, lilac` colours; `font-display`, `font-sans`.
