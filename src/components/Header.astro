@@ -26,7 +26,7 @@ const path = Astro.url.pathname;
           </a>
         ))
       }
-      <a href="/book" class="btn-primary text-sm">Book a class</a>
+      <a href="/book" data-smooth-nav class="btn-primary text-sm">Book a class</a>
     </nav>
 
     <div class="relative">
@@ -56,7 +56,7 @@ const path = Astro.url.pathname;
       </summary>
       <div class="absolute right-0 mt-2 flex w-48 flex-col gap-1 rounded-2xl border border-ink/10 bg-surface p-3 shadow-lg">
         {nav.map((item) => <a href={item.href} data-smooth-nav class="rounded-lg px-3 py-2 hover:bg-paper">{item.label}</a>)}
-        <a href="/book" class="btn-primary mt-1 justify-center text-sm">Book a class</a>
+        <a href="/book" data-smooth-nav class="btn-primary mt-1 justify-center text-sm">Book a class</a>
       </div>
     </details>
     </div>
