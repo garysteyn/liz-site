@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
-<rect width="800" height="1000" fill="#1f1b2e"/>
-<circle cx="250" cy="380" r="170" fill="#ffc845" opacity=".9"/>
-<rect x="360" y="560" width="300" height="300" rx="60" fill="#ff6b4a" transform="rotate(-15 510 710)"/>
-<circle cx="560" cy="220" r="46" fill="#ffc845"/>
-<text x="40" y="960" font-family="sans-serif" font-size="28" fill="#ffc845" opacity=".8">placeholder — replace with real artwork</text>
-</svg>

@@ -42,8 +42,9 @@ public/                 # favicon and static files served as-is
 ## Conventions
 - **Personal details go in `src/site.config.ts`.** Don't hardcode name/email/links in pages.
 - **Content is data.** New artworks/classes are new `.md` files, not page edits. File name = URL slug.
-  - Artwork fields: `title, year, category, medium?, image, alt, featured, order`.
+  - Artwork fields: `title, year?, category, medium?, image, alt, fit?, featured, order`.
     `category` is an enum. Update the schema when adding a category.
+    `fit: contain` shows the whole piece in the 4:5 grid card (for wide or oddly shaped work); the default `cover` crops it.
   - Class fields: `title, ages, format, duration, price, summary, color (coral|sun|teal|lilac), order`.
 - **Images** go through `astro:assets` `<Image>` (auto-optimised). Always provide meaningful `alt` text.
 - **Design tokens:** `paper, ink, muted, coral, sun, teal, lilac` colours; `font-display`, `font-sans`.
@@ -56,7 +57,7 @@ public/                 # favicon and static files served as-is
 - Tailwind v4: you **can't `@apply` a custom class** inside another class. Inline utilities, or define it with `@utility`.
 - The content schemas are strict. A wrong frontmatter type fails the build (intentional).
 - The Cal.com embed script only renders when `calLink` is set. Otherwise `/book` shows a placeholder.
-- Current artwork images are generated SVG placeholders. Replace them with real work.
+- Artwork images are her real work (from WhatsApp exports). Titles are descriptive placeholders and years/mediums are unset until she confirms them.
 
 ## Status / roadmap
 - **Phase 1 (done):** all pages, placeholder content, booking/contact wiring.

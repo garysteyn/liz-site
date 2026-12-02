@@ -7,11 +7,13 @@ const artworks = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
-      year: z.number(),
-      category: z.enum(["Illustration", "Character design", "Animation", "Student work"]),
+      year: z.number().optional(),
+      category: z.enum(["Illustration", "Character design", "Animation", "3D", "Student work"]),
       medium: z.string().optional(),
       image: image(),
       alt: z.string(),
+      // "contain" shows the whole piece in the 4:5 grid card instead of cropping it (wide or oddly shaped work).
+      fit: z.enum(["cover", "contain"]).default("cover"),
       featured: z.boolean().default(false),
       order: z.number().default(0),
     }),
