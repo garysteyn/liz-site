@@ -2,7 +2,7 @@
 title: "Free trial lesson"
 ages: "6–14"
 format: "Online · 1-on-1"
-duration: "30 min"
+duration: "60 min"
 price: "Free"
 summary: "Meet me, try drawing on a tablet or computer, and we'll work out which class fits your child."
 color: "teal"

@@ -12,7 +12,7 @@ export const site = {
 
   // Booking: create a free Cal.com account, make an event type (e.g. "Trial lesson"),
   // then paste "username/event-slug" here. Leave empty to show a placeholder.
-  calLink: "",
+  calLink: "elizabeth-van-schalkwyk-enocde/free-trial-lesson",
 
   // Contact form: get a free access key at web3forms.com (it emails submissions to you)
   // and set it as PUBLIC_WEB3FORMS_KEY in .env (locally) or the host's environment variables.
