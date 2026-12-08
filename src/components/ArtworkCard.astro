@@ -1,17 +1,21 @@
 ---
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
+import { pageImageWidth } from "../lib/artwork-image";
 
 interface Props {
   art: CollectionEntry<"artworks">;
 }
 const { art } = Astro.props;
 const { size, fit, image } = art.data;
+// The large image on the artwork's page: fetched on click so it's ready when that page fades in (see Base.astro).
+const pageImage = await getImage({ src: image, width: pageImageWidth(art) });
 ---
 
 <a
   href={`/portfolio/${art.id}`}
   data-smooth-nav
+  data-preload={pageImage.src}
   class:list={["group block", size === "wide" && "sm:col-span-2", size === "full" && "sm:col-span-full"]}
   data-category={art.data.category}
 >

@@ -2,6 +2,7 @@
 import Base from "../../layouts/Base.astro";
 import { Image } from "astro:assets";
 import { getCollection, render } from "astro:content";
+import { pageImageWidth } from "../../lib/artwork-image";
 
 export async function getStaticPaths() {
   const artworks = await getCollection("artworks");
@@ -13,6 +14,9 @@ const { Content } = await render(art);
 const d = art.data;
 // Wide and full-row pieces get the image full-width above the text instead of beside it.
 const stacked = d.size !== "standard";
+const imageWidth = pageImageWidth(art);
+// Load the piece straight away, and hold the page's fade-in until it's ready (see Base.astro).
+const imageProps = { loading: "eager", fetchpriority: "high", "data-reveal-wait": "" } as const;
 ---
 
 <Base title={d.title}>
@@ -25,10 +29,10 @@ const stacked = d.size !== "standard";
           role="region"
           aria-label={`${d.title}: scroll sideways to see the whole piece`}
         >
-          <Image src={d.image} alt={d.alt} width={d.image.width} class="h-56 w-auto max-w-none sm:h-72" />
+          <Image src={d.image} alt={d.alt} width={imageWidth} {...imageProps} class="h-56 w-auto max-w-none sm:h-72" />
         </div>
       ) : (
-        <Image src={d.image} alt={d.alt} width={Math.min(d.image.width, 1400)} class="w-full rounded-3xl" />
+        <Image src={d.image} alt={d.alt} width={imageWidth} {...imageProps} class="w-full rounded-3xl" />
       )
     }
     <div class:list={[!stacked && "lg:sticky lg:top-24 lg:self-start"]}>

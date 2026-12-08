@@ -43,6 +43,25 @@ html.page-leaving :is(main, footer) {
   opacity: 0;
   transition: opacity 200ms ease-in;
 }
+/* Shown while a page change waits on something slow (the next artwork image, the booking calendar). */
+html.page-waiting body::after {
+  content: "";
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: -1.25rem 0 0 -1.25rem;
+  border: 3px solid color-mix(in oklab, var(--color-ink) 15%, transparent);
+  border-top-color: var(--color-coral);
+  border-radius: 50%;
+  animation: page-spin 800ms linear infinite;
+}
+@keyframes page-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
 
 /* Portfolio filter: cards slide to their new places (see portfolio/index.astro). */
 ::view-transition-group(.art-card) {

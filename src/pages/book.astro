@@ -15,7 +15,7 @@ const calLink = site.calLink;
     <div class="mt-10 min-h-[640px] overflow-hidden rounded-3xl border border-ink/10 bg-surface">
       {
         calLink ? (
-          <div id="cal-inline" class="h-full min-h-[640px] w-full" />
+          <div id="cal-inline" data-reveal-wait="10000" class="h-full min-h-[640px] w-full" />
         ) : (
           <div class="flex min-h-[640px] flex-col items-center justify-center gap-3 p-10 text-center">
             <p class="font-display text-2xl">Booking calendar goes here</p>
@@ -59,6 +59,14 @@ const calLink = site.calLink;
       })(window, "https://app.cal.com/embed/embed.js", "init");
       Cal("init", { origin: "https://cal.com" });
       Cal("inline", { elementOrSelector: "#cal-inline", calLink, layout: "month_view" });
+      // Hold the page's fade-in until the calendar has loaded (see Base.astro); a failed load reveals it too.
+      const markReady = () => {
+        const el = document.getElementById("cal-inline");
+        el.dataset.ready = "";
+        el.dispatchEvent(new Event("ready"));
+      };
+      Cal("on", { action: "linkReady", callback: markReady });
+      Cal("on", { action: "linkFailed", callback: markReady });
       Cal("ui", { theme: document.documentElement.dataset.theme === "dark" ? "dark" : "light", styles: { branding: { brandColor: "#1f1b2e" } } });
     </script>
   )

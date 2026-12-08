@@ -58,24 +58,72 @@ const fullTitle = title ? `${title} — ${site.name}` : `${site.name} · ${site.
     </main>
     <Footer />
     <script>
-      // Links marked data-smooth-nav fade the content out before leaving; the next page fades it back in.
+      // Links marked data-smooth-nav fade the content out before leaving; the next page fades it back in, but only
+      // once its key content is ready, so nothing pops in after the fade:
+      // - data-preload="url" on a link: fetch that image before leaving (the next page's main image).
+      // - Images on screen when the page arrives: the fade-in waits for them.
+      // - data-reveal-wait="max ms" on an element: also hold the fade-in until it's ready, wherever it is.
+      //   An <img> is ready once decoded; anything else once the page's own script sets data-ready on it and
+      //   fires a "ready" event on it.
+      // Each wait is capped, so a slow or broken asset never leaves the page blank.
       const root = document.documentElement;
-      // Two frames, so the hidden starting state is painted before the fade-in begins.
-      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("page-entering")));
+      const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-      document.addEventListener("click", (e) => {
+      // Wait for `work` (at most maxMs), showing a spinner if it takes more than a moment.
+      async function waitFor(work: Promise<unknown>, maxMs: number) {
+        const spinner = setTimeout(() => root.classList.add("page-waiting"), 300);
+        await Promise.race([work, sleep(maxMs)]);
+        clearTimeout(spinner);
+        root.classList.remove("page-waiting");
+      }
+
+      function whenReady(el: HTMLElement): Promise<unknown> {
+        if (el instanceof HTMLImageElement) return el.decode().catch(() => {});
+        if (el.dataset.ready !== undefined) return Promise.resolve();
+        return new Promise((resolve) => el.addEventListener("ready", resolve, { once: true }));
+      }
+
+      if (root.classList.contains("page-entering")) {
+        // Images on screen when the page arrives (layout is known even while the content is invisible). Hidden or
+        // off-screen ones are skipped: lazy images there don't load until scrolled to.
+        const onScreen = (el: Element) => {
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && r.bottom > 0 && r.top < innerHeight;
+        };
+        const targets = new Set<HTMLElement>([
+          ...document.querySelectorAll<HTMLElement>("[data-reveal-wait]"),
+          ...[...document.querySelectorAll<HTMLImageElement>("main img")].filter(onScreen),
+        ]);
+        const waits = [...targets].map((el) =>
+          Promise.race([whenReady(el), sleep(Number(el.dataset.revealWait) || 4000)]),
+        );
+        // Two frames, so the hidden starting state is painted before the fade-in begins.
+        waitFor(Promise.all(waits), 10000).then(() =>
+          requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("page-entering"))),
+        );
+      }
+
+      function preloadImage(url: string): Promise<unknown> {
+        const img = new Image();
+        img.src = url;
+        return img.decode().catch(() => {});
+      }
+
+      document.addEventListener("click", async (e) => {
         const link = (e.target as Element).closest?.<HTMLAnchorElement>("a[data-smooth-nav]");
         if (!link || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         e.preventDefault();
         try { sessionStorage.setItem("smooth-nav", "1"); } catch {}
+        const preload = link.dataset.preload ? preloadImage(link.dataset.preload) : Promise.resolve();
         root.classList.add("page-leaving");
-        setTimeout(() => (location.href = link.href), 200);
+        await Promise.all([sleep(200), waitFor(preload, 4000)]);
+        location.href = link.href;
       });
 
       // Back/forward can restore this page from cache mid-fade; show it again.
       addEventListener("pageshow", (e) => {
-        if (e.persisted) root.classList.remove("page-leaving", "page-entering");
+        if (e.persisted) root.classList.remove("page-leaving", "page-entering", "page-waiting");
       });
     </script>
   </body>
