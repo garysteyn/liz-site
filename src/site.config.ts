@@ -9,6 +9,7 @@ export const site = {
   location: "Somerset West · Online",
   headshot, // shown on the home and About pages
   email: "hello@example.com",
+  linkedin: "https://www.linkedin.com/in/elizabeth-van-schalkwyk-0921502aa/",
 
   // Booking: create a free Cal.com account, make an event type (e.g. "Trial lesson"),
   // then paste "username/event-slug" here. Leave empty to show a placeholder.
