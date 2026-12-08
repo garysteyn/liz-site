@@ -191,7 +191,7 @@
 
   spider.querySelector(".spider-thread")!.addEventListener("pointerenter", fall);
 
-  // Pupils follow a mouse cursor while the spider hangs; touch and reduced motion leave them still.
+  // Pupils follow the mouse, or a tap or drag on touch screens, while the spider hangs; reduced motion leaves them still.
   const svg = spider.querySelector("svg")!;
   const pupils = [...spider.querySelectorAll<SVGCircleElement>(".spider-pupil")];
   const eyeCentres = [[13, 17], [19, 17]]; // matches the white eye circles in the SVG
@@ -212,16 +212,15 @@
       pupil.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
     });
   };
-  addEventListener(
-    "pointermove",
-    (e) => {
-      if (e.pointerType !== "mouse" || root.dataset.theme !== "dark" || root.dataset.spider === "fallen") return;
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      cursor = { x: e.clientX, y: e.clientY };
-      if (!frame) frame = requestAnimationFrame(look);
-    },
-    { passive: true },
-  );
+  const follow = (e: PointerEvent) => {
+    if (root.dataset.theme !== "dark" || root.dataset.spider === "fallen") return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    cursor = { x: e.clientX, y: e.clientY };
+    if (!frame) frame = requestAnimationFrame(look);
+  };
+  // A touch has no hover, so pointerdown catches the tap and pointermove follows the finger while it's down.
+  addEventListener("pointerdown", follow, { passive: true });
+  addEventListener("pointermove", follow, { passive: true });
   addEventListener("pagehide", () => {
     try {
       sessionStorage.setItem("spider-gaze", JSON.stringify(pupils.map((pupil) => pupil.getAttribute("transform"))));
