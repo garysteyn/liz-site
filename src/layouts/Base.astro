@@ -17,6 +17,8 @@ const fullTitle = title ? `${title} — ${site.name}` : `${site.name} · ${site.
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- The site has its own dark theme; this stops browsers (e.g. Samsung Internet) darkening it themselves. -->
+    <meta name="color-scheme" content="light dark" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta property="og:title" content={fullTitle} />
