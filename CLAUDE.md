@@ -38,6 +38,9 @@ src/
   pages/                # index, portfolio/index, portfolio/[slug], classes, book, about, contact, 404
 public/                 # favicon and static files served as-is
 ```
+Artworks can also be managed with the separate local CMS in `../liz-cms` (add/rename/describe/delete + Publish,
+which commits and pushes only `src/content/artworks`). It edits these same files, so keep the frontmatter format
+compatible with it.
 
 ## Conventions
 - **Personal details go in `src/site.config.ts`.** Don't hardcode name/email/links in pages.
@@ -65,5 +68,5 @@ public/                 # favicon and static files served as-is
 - **Phase 1 (done):** all pages, placeholder content, booking/contact wiring.
 - **Phase 2 (next):** real content and a visual design shaped by her style. Possible scroll-driven hero scene
   (GSAP ScrollTrigger or Rive, scoped to one section, with a reduced-motion fallback).
-- **Later:** deploy (Netlify/Vercel/Cloudflare Pages), custom domain, sitemap/SEO, possibly a git-based CMS
-  (Decap/TinaCMS) so she can edit content herself, payments for classes (confirm what works in South Africa).
+- **Later:** deploy (Netlify/Vercel/Cloudflare Pages), custom domain, sitemap/SEO, possibly a hosted git-based CMS
+  (Decap/TinaCMS) so she can edit content herself (a local one already exists in `../liz-cms`), payments for classes (confirm what works in South Africa).
